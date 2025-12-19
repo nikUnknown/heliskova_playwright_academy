@@ -1,7 +1,7 @@
 // src/pages/pmtool/
 // login_page.ts
 
-import { expect, Locator, Page, test } from "@playwright/test";
+import { Locator, Page, expect } from "@playwright/test";
 import { DashboardPage } from "./dashboard_page.ts";
 import { LostPasswordPage } from "./lost_password_page.ts";
 
@@ -13,6 +13,7 @@ export class LoginPage {
   readonly loginButton: Locator;
   readonly lostPasswordButton: Locator;
   readonly pageHeader: Locator;
+  readonly loginFormBox: Locator;
 
   constructor(page: Page) {
     this.page = page; // ? Nastavení stránky (abychom mohli interagovat s prohlížečem)
@@ -21,6 +22,7 @@ export class LoginPage {
     this.loginButton = page.locator('[type="submit"]');
     this.lostPasswordButton = page.locator("#forget_password");
     this.pageHeader = page.locator(".form-title");
+    this.loginFormBox = page.locator(".content-login");
   }
 
   async open() {
@@ -50,12 +52,9 @@ export class LoginPage {
 
   // ? Explicitní typovou anotaci používáme zejména při komplexních metodách, abychom i do budoucnosti (když se bude měnit obsah této metody) měli jasno, kam tato metoda bude pokračovat.
   async login(username: string, password: string): Promise<DashboardPage> {
-    await test.step("Login to Pmtool", async () => {
-      await this.fillUsername(username);
-      await this.fillPassword(password);
-      await this.clickLogin();
-    });
-
+    await this.fillUsername(username);
+    await this.fillPassword(password);
+    await this.clickLogin();
     return new DashboardPage(this.page);
   }
 
@@ -64,5 +63,10 @@ export class LoginPage {
     await expect(this.pageHeader, "Page Header has Text").toHaveText(
       expectedText
     );
+  }
+
+  async loginFormVisualCheck() {
+    await expect(this.loginFormBox).toHaveScreenshot("login_form.png");
+    return this;
   }
 }
